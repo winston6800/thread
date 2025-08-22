@@ -1,0 +1,13 @@
+ * Serving Flask app 'backend/app.py'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5001
+[33mPress CTRL+C to quit[0m
+127.0.0.1 - - [22/Aug/2025 23:11:43] "OPTIONS /api/status HTTP/1.1" 200 -
+127.0.0.1 - - [22/Aug/2025 23:11:43] "[32mGET /api/status HTTP/1.1[0m" 302 -
+127.0.0.1 - - [22/Aug/2025 23:11:43] "OPTIONS /api/login?next=/api/status HTTP/1.1" 200 -
+127.0.0.1 - - [22/Aug/2025 23:11:43] "[31m[1mGET /api/login?next=/api/status HTTP/1.1[0m" 405 -
+127.0.0.1 - - [22/Aug/2025 23:11:44] "OPTIONS /api/register HTTP/1.1" 200 -
+127.0.0.1 - - [22/Aug/2025 23:11:44] "[35m[1mPOST /api/register HTTP/1.1[0m" 201 -
+127.0.0.1 - - [22/Aug/2025 23:11:45] "OPTIONS /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [22/Aug/2025 23:11:45] "POST /api/login HTTP/1.1" 200 -
