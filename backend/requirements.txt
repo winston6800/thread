@@ -3,3 +3,4 @@ Flask-SQLAlchemy
 Flask-Login
 Flask-Cors
 werkzeug<3.0.0
+PyJWT

@@ -1,14 +1,16 @@
 import os
 from flask import Flask, request, jsonify
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import UserMixin, LoginManager, login_user, logout_user, current_user, login_required
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime
+from datetime import datetime, timedelta
+import jwt
+from functools import wraps
+import os
 
 # App initialization
 app = Flask(__name__)
-CORS(app, supports_credentials=True) # supports_credentials=True is needed for session cookies
+CORS(app)
 
 # Configuration
 app.config['SECRET_KEY'] = 'a_very_secret_key_that_should_be_changed'
@@ -19,17 +21,8 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 # Database
 db = SQLAlchemy(app)
 
-# Login Manager
-login_manager = LoginManager()
-login_manager.init_app(app)
-login_manager.login_view = 'login'
-
-@login_manager.user_loader
-def load_user(user_id):
-    return User.query.get(int(user_id))
-
 # --- Models ---
-class User(UserMixin, db.Model):
+class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(150), unique=True, nullable=False)
     password_hash = db.Column(db.String(256), nullable=False)
@@ -61,6 +54,27 @@ class ValueGenerated(db.Model):
     year = db.Column(db.Integer, nullable=False)
     amount = db.Column(db.Float, nullable=False, default=0.0)
 
+# --- Auth Decorator ---
+def token_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        token = None
+        if 'x-access-token' in request.headers:
+            token = request.headers['x-access-token']
+
+        if not token:
+            return jsonify({'message': 'Token is missing!'}), 401
+
+        try:
+            data = jwt.decode(token, app.config['SECRET_KEY'], algorithms=["HS256"])
+            current_user = User.query.filter_by(id=data['id']).first()
+        except:
+            return jsonify({'message': 'Token is invalid!'}), 401
+
+        return f(current_user, *args, **kwargs)
+
+    return decorated
+
 # --- Auth Routes ---
 @app.route('/api/register', methods=['POST'])
 def register():
@@ -85,21 +99,19 @@ def login():
     password = data.get('password')
     user = User.query.filter_by(username=username).first()
 
-    if user and user.check_password(password):
-        login_user(user)
-        return jsonify({"message": "Logged in successfully"}), 200
+    if not user or not user.check_password(password):
+        return jsonify({"message": "Invalid username or password"}), 401
 
-    return jsonify({"message": "Invalid username or password"}), 401
+    token = jwt.encode({
+        'id': user.id,
+        'exp' : datetime.utcnow() + timedelta(minutes=30)
+    }, app.config['SECRET_KEY'], algorithm="HS256")
 
-@app.route('/api/logout', methods=['POST'])
-@login_required
-def logout():
-    logout_user()
-    return jsonify({"message": "Logged out successfully"}), 200
+    return jsonify({'token' : token})
 
 @app.route('/api/status')
-@login_required
-def status():
+@token_required
+def status(current_user):
     return jsonify({"is_logged_in": True, "username": current_user.username})
 
 @app.route('/api/test-db')

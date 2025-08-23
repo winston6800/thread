@@ -1,0 +1,19 @@
+{
+  "name": "Study Bunny",
+  "version": "1.0",
+  "description": "A focus tracking extension.",
+  "manifest_version": 3,
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:5001/"
+  ]
+}
